@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Lint SQL with SQLFluff
+        run: uv run sqlfluff lint models/
+
+      - name: Parse dbt project
+        env:
+          SNOWFLAKE_ACCOUNT: "placeholder"
+          SNOWFLAKE_USER: "placeholder"
+          SNOWFLAKE_ROLE: "CI_TRANSFORMER"
+          SNOWFLAKE_DATABASE: "ANALYTICS_CI"
+          SNOWFLAKE_WAREHOUSE: "TRANSFORMING_WH"
+          SNOWFLAKE_SCHEMA: "DBT_CI"
+        run: |
+          cp profiles.example.yml profiles.yml
+          uv run dbt deps --profiles-dir .
+          uv run dbt parse --profiles-dir . --target ci

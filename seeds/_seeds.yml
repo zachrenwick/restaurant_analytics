@@ -1,0 +1,64 @@
+version: 2
+
+seeds:
+  - name: sevenrooms_reservations
+    description: Mock SevenRooms API v2_4 reservation export records (4 weeks).
+    config:
+      column_types:
+        id: varchar
+        reference_code: varchar
+        venue_id: varchar
+        venue_name: varchar
+        venue_group_id: varchar
+        venue_seating_area_id: varchar
+        venue_seating_area_name: varchar
+        client_id: varchar
+        first_name: varchar
+        last_name: varchar
+        email: varchar
+        phone_number: varchar
+        date: date
+        arrival_time: varchar
+        duration: integer
+        max_guests: integer
+        seated_time: timestamp_tz
+        left_time: timestamp_tz
+        status: varchar
+        status_simple: varchar
+        shift_category: varchar
+        shift_persistent_id: varchar
+        table_numbers: varchar
+        booked_by: varchar
+        reservation_type: varchar
+        is_vip: boolean
+        tags: varchar
+        notes: varchar
+        min_price: number(10, 2)
+        total_net_payment: number(10, 2)
+        total_tip: number(10, 2)
+        total_payment: number(10, 2)
+        pos_ticket_id: varchar
+        rating: integer
+        created: timestamp_tz
+        updated: timestamp_tz
+        deleted: timestamp_tz
+    columns:
+      - name: id
+        description: Unique SevenRooms reservation identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: venue_id
+        description: SevenRooms venue identifier.
+        data_tests:
+          - not_null
+      - name: date
+        description: Scheduled reservation date.
+        data_tests:
+          - not_null
+      - name: status
+        description: Reservation lifecycle status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['COMPLETE', 'BOOKED', 'SEATED', 'CANCELED', 'NO_SHOW']

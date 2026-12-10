@@ -1,0 +1,26 @@
+# dbt artifacts
+target/
+dbt_packages/
+dbt_modules/
+logs/
+package-lock.yml
+
+# Local credentials & env
+profiles.yml
+.env
+.env.*
+!.env.example
+*.p8
+*.pem
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

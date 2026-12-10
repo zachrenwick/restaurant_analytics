@@ -1,0 +1,15 @@
+[project]
+name = "restaurant-analytics"
+version = "1.0.0"
+description = "dbt v2 analytics project for Snowflake"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dbt-snowflake>=1.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "sqlfluff>=3.3.0",
+    "sqlfluff-templater-dbt>=3.3.0",
+]

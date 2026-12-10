@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: Order-level fact table enriched with location attributes.
+    columns:
+      - name: order_id
+        description: Primary key for orders.
+        data_tests:
+          - unique
+          - not_null
+      - name: location_id
+        description: Foreign key to dim_locations.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_locations')
+                field: location_id
+      - name: total_amount
+        description: Total order revenue including tax.
+
+  - name: dim_locations
+    description: Location dimension with lifetime order summary metrics.
+    columns:
+      - name: location_id
+        description: Primary key for locations.
+        data_tests:
+          - unique
+          - not_null
