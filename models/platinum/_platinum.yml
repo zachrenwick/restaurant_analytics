@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: reservation_analytics
+    description: >
+      Platinum semantic view over the reservation-level gold star schema
+      (fct_reservations, bridge_reservation_tags, and conformed dimensions)
+      for Cortex Analyst and semantic SQL queries.
+
+  - name: daily_venue_performance
+    description: >
+      Platinum semantic view over the daily venue x shift performance mart
+      (fct_daily_venue_performance, dim_date, dim_venue, and dim_shift)
+      for Cortex Analyst and semantic SQL queries.
