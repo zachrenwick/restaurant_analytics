@@ -9,6 +9,6 @@ restaurant_analytics:
       type: snowflake
       role: DBT_TRANSFORMER
       warehouse: COMPUTE_WH
-      database: SNOWFLAKE_WORKING
+      database: PC_SIGMA_DB
       schema: PUBLIC
       threads: 8
