@@ -26,6 +26,9 @@ models:
     gold:
       +materialized: table
       +schema: gold
+    platinum:
+      +materialized: semantic_view
+      +schema: platinum
 
 seeds:
   restaurant_analytics:
