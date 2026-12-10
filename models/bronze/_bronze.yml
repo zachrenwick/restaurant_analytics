@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: brz_sevenrooms__reservations
+    description: >
+      Bronze raw landing table for SevenRooms reservations (1:1 from raw seed
+      with ingestion audit metadata).
+    columns:
+      - name: id
+        description: Raw SevenRooms reservation identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: venue_id
+        description: Raw SevenRooms venue identifier.
+        data_tests:
+          - not_null
+      - name: client_id
+        description: Raw SevenRooms guest identifier.
+        data_tests:
+          - not_null
+      - name: date
+        description: Scheduled reservation date.
+        data_tests:
+          - not_null
+      - name: status
+        description: Raw reservation lifecycle status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['COMPLETE', 'BOOKED', 'SEATED', 'CANCELED', 'NO_SHOW']
+      - name: _loaded_at
+        description: UTC timestamp when the record was materialized into Bronze.
+        data_tests:
+          - not_null
+      - name: _source_system
+        description: Source dataset identifier for lineage.
+        data_tests:
+          - not_null

@@ -1,0 +1,46 @@
+with source_data as (
+    select *
+    from {{ ref('sevenrooms_reservations') }}
+)
+
+select
+    id,
+    reference_code,
+    venue_id,
+    venue_name,
+    venue_group_id,
+    venue_seating_area_id,
+    venue_seating_area_name,
+    client_id,
+    first_name,
+    last_name,
+    email,
+    phone_number,
+    date,
+    arrival_time,
+    duration,
+    max_guests,
+    seated_time,
+    left_time,
+    status,
+    status_simple,
+    shift_category,
+    shift_persistent_id,
+    table_numbers,
+    booked_by,
+    reservation_type,
+    is_vip,
+    tags,
+    notes,
+    min_price,
+    total_net_payment,
+    total_tip,
+    total_payment,
+    pos_ticket_id,
+    rating,
+    created,
+    updated,
+    deleted,
+    current_timestamp() as _loaded_at,
+    'sevenrooms_reservations.csv' as _source_system
+from source_data

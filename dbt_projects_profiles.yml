@@ -7,7 +7,7 @@ restaurant_analytics:
   outputs:
     dev:
       type: snowflake
-      role: DBT_ROLE
+      role: DBT_TRANSFORMER
       warehouse: COMPUTE_WH
       database: SNOWFLAKE_WORKING
       schema: PUBLIC

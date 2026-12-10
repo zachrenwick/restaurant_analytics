@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: slv_sevenrooms__reservations
+    description: >
+      Silver cleaned, typed, JSON-parsed, and enriched reservations at
+      1 row per reservation_id grain.
+    columns:
+      - name: reservation_id
+        description: Unique SevenRooms reservation identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: venue_id
+        description: Venue identifier.
+        data_tests:
+          - not_null
+      - name: seating_area_id
+        description: Venue seating area identifier.
+        data_tests:
+          - not_null
+      - name: client_id
+        description: Guest identifier.
+        data_tests:
+          - not_null
+      - name: reservation_date
+        description: Scheduled reservation date.
+        data_tests:
+          - not_null
+      - name: status
+        description: Standardized uppercase reservation lifecycle status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['COMPLETE', 'BOOKED', 'SEATED', 'CANCELED', 'NO_SHOW']
+      - name: shift_category
+        description: Standardized service shift category.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['BRUNCH', 'LUNCH', 'DINNER', 'LATE_NIGHT']
+      - name: reservation_type
+        description: Booking type classification.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['RESERVATION', 'WALK_IN']
+
+  - name: slv_sevenrooms__reservation_tags
+    description: Flattened reservation tags at 1 row per reservation x tag.
+    columns:
+      - name: reservation_tag_id
+        description: Surrogate primary key for reservation x tag.
+        data_tests:
+          - unique
+          - not_null
+      - name: reservation_id
+        description: Foreign key to slv_sevenrooms__reservations.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('slv_sevenrooms__reservations')
+              field: reservation_id
+      - name: tag_name
+        description: Normalized tag label.
+        data_tests:
+          - not_null
+      - name: tag_category
+        description: Analytical grouping for tags.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Dietary', 'Occasion', 'Seating Preference', 'Guest Profile', 'Other']
+
+  - name: slv_sevenrooms__reservation_tables
+    description: Flattened table assignments at 1 row per reservation x table.
+    columns:
+      - name: reservation_table_id
+        description: Surrogate primary key for reservation x table assignment.
+        data_tests:
+          - unique
+          - not_null
+      - name: reservation_id
+        description: Foreign key to slv_sevenrooms__reservations.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('slv_sevenrooms__reservations')
+              field: reservation_id
+      - name: table_number
+        description: Assigned table identifier within the venue.
+        data_tests:
+          - not_null

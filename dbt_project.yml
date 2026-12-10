@@ -17,14 +17,15 @@ clean-targets:
 
 models:
   restaurant_analytics:
-    staging:
-      +materialized: view
-      +schema: staging
-    intermediate:
-      +materialized: ephemeral
-    marts:
+    bronze:
       +materialized: table
-      +schema: marts
+      +schema: bronze
+    silver:
+      +materialized: table
+      +schema: silver
+    gold:
+      +materialized: table
+      +schema: gold
 
 seeds:
   restaurant_analytics:

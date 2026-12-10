@@ -1,0 +1,262 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar date dimension covering the reservation and booking creation horizon.
+    columns:
+      - name: date_key
+        description: Integer surrogate key in YYYYMMDD format.
+        data_tests:
+          - unique
+          - not_null
+      - name: date_day
+        description: Calendar date value.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_venue
+    description: Conformed restaurant venue dimension.
+    columns:
+      - name: venue_key
+        description: Surrogate key for venue.
+        data_tests:
+          - unique
+          - not_null
+      - name: venue_id
+        description: Natural SevenRooms venue identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: venue_name
+        description: Full display name of the venue.
+        data_tests:
+          - not_null
+
+  - name: dim_seating_area
+    description: Conformed seating area dimension linked to its parent venue.
+    columns:
+      - name: seating_area_key
+        description: Surrogate key for venue seating area.
+        data_tests:
+          - unique
+          - not_null
+      - name: seating_area_id
+        description: Natural SevenRooms seating area identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: venue_key
+        description: Foreign key to dim_venue.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_venue')
+              field: venue_key
+
+  - name: dim_client
+    description: Conformed guest dimension with contact details and lifetime engagement metrics.
+    columns:
+      - name: client_key
+        description: Surrogate key for guest.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: Natural SevenRooms client identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: guest_segment
+        description: Derived guest engagement tier.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['VIP', 'Repeat', 'One-Time', 'No Completed Visits']
+
+  - name: dim_booking_channel
+    description: Conformed booking channel and reservation type dimension.
+    columns:
+      - name: booking_channel_key
+        description: Surrogate key for booked_by x reservation_type.
+        data_tests:
+          - unique
+          - not_null
+      - name: booked_by
+        description: Channel through which the reservation was created.
+        data_tests:
+          - not_null
+      - name: reservation_type
+        description: Reservation vs walk-in classification.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['RESERVATION', 'WALK_IN']
+      - name: channel_group
+        description: High-level channel grouping for reporting.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Digital Self-Service', 'Direct Staff', 'Walk-In']
+
+  - name: dim_shift
+    description: Conformed service shift dimension.
+    columns:
+      - name: shift_key
+        description: Surrogate key for shift.
+        data_tests:
+          - unique
+          - not_null
+      - name: shift_persistent_id
+        description: Natural SevenRooms shift persistent identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: shift_category
+        description: Standardized service period name.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['BRUNCH', 'LUNCH', 'DINNER', 'LATE_NIGHT']
+
+  - name: dim_tag
+    description: Conformed reservation tag dimension.
+    columns:
+      - name: tag_key
+        description: Surrogate key for tag.
+        data_tests:
+          - unique
+          - not_null
+      - name: tag_name
+        description: Natural tag label.
+        data_tests:
+          - unique
+          - not_null
+      - name: tag_category
+        description: Analytical grouping for tags.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Dietary', 'Occasion', 'Seating Preference', 'Guest Profile', 'Other']
+
+  - name: fct_reservations
+    description: Core transactional fact table at 1 row per reservation.
+    columns:
+      - name: reservation_key
+        description: Surrogate primary key for reservation.
+        data_tests:
+          - unique
+          - not_null
+      - name: reservation_id
+        description: Degenerate natural SevenRooms reservation identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: date_key
+        description: Foreign key to dim_date for scheduled reservation date.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: created_date_key
+        description: Foreign key to dim_date for booking creation date.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: venue_key
+        description: Foreign key to dim_venue.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_venue')
+              field: venue_key
+      - name: seating_area_key
+        description: Foreign key to dim_seating_area.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_seating_area')
+              field: seating_area_key
+      - name: client_key
+        description: Foreign key to dim_client.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_client')
+              field: client_key
+      - name: booking_channel_key
+        description: Foreign key to dim_booking_channel.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_booking_channel')
+              field: booking_channel_key
+      - name: shift_key
+        description: Foreign key to dim_shift.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_shift')
+              field: shift_key
+      - name: status
+        description: Reservation lifecycle status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['COMPLETE', 'BOOKED', 'SEATED', 'CANCELED', 'NO_SHOW']
+
+  - name: bridge_reservation_tags
+    description: Many-to-many bridge connecting fct_reservations to dim_tag.
+    columns:
+      - name: reservation_tag_key
+        description: Surrogate primary key for reservation x tag.
+        data_tests:
+          - unique
+          - not_null
+      - name: reservation_key
+        description: Foreign key to fct_reservations.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('fct_reservations')
+              field: reservation_key
+      - name: tag_key
+        description: Foreign key to dim_tag.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tag')
+              field: tag_key
+
+  - name: fct_daily_venue_performance
+    description: Pre-aggregated daily performance mart at date x venue x shift grain.
+    columns:
+      - name: daily_venue_shift_key
+        description: Surrogate primary key for date x venue x shift.
+        data_tests:
+          - unique
+          - not_null
+      - name: date_key
+        description: Foreign key to dim_date.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: venue_key
+        description: Foreign key to dim_venue.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_venue')
+              field: venue_key
+      - name: shift_key
+        description: Foreign key to dim_shift.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_shift')
+              field: shift_key
